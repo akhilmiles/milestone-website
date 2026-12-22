@@ -85,7 +85,7 @@
     var c = el("article", "job-card");
     if (dept) c.setAttribute("data-dept", dept);
     var descText = new DOMParser().parseFromString(job.description || "", "text/html").body.textContent || "";
-    c.setAttribute("data-search", [job.job_title, job.designation, dept, job.location, job.employment_type, descText].join(" ").toLowerCase());
+    c.setAttribute("data-search", [job.job_title, job.designation, dept, job.employment_type, descText].join(" ").toLowerCase());
 
     var head = el("div", "job-card__head");
     var titles = el("div");
