@@ -1,17 +1,18 @@
 /* Milestone Aluminium — careers page: job openings published in ERPNext.
    jobs.json is refreshed from ERPNext's public /jobs page by the
    "Sync job openings" GitHub Action (scripts/sync_jobs.py).
-   Applications are sent from the on-page form to ERPNext's own
-   "job-application" web form, which creates a Job Applicant. ERPNext must
-   list this site in allow_cors so the browser can read its reply. */
+   Applications are sent from the on-page form to milestone.api.job_application
+   (custom "milestone" app on ERPNext), which creates a Job Applicant and
+   attaches the CV as a private file. ERPNext must list this site in
+   allow_cors so the browser can read its reply. */
 (function () {
   "use strict";
 
   var SOURCE = "jobs.json";
   var TIMEOUT_MS = 8000;
   var ERP_URL = "https://portal.milestonealu.com";
-  var SUBMIT_URL = ERP_URL + "/api/method/frappe.website.doctype.web_form.web_form.accept";
-  var WEB_FORM = "job-application";
+  var SUBMIT_URL = ERP_URL + "/api/method/milestone.api.job_application";
+  var CV_MAX = 5 * 1024 * 1024;
   var CLOUD_HOST = "cloud.milestonealuminium.com";
 
   var list = document.getElementById("jobsList");
@@ -185,8 +186,8 @@
     cloudLink.hidden = !cloud;
     if (cloud) cloudLink.href = cloud;
     document.getElementById("cvHint").textContent = cloud
-      ? "Upload your CV to our cloud using the button below, or paste a link to your CV (Google Drive, OneDrive…)."
-      : "Paste a link to your CV (Google Drive, OneDrive, Dropbox…). Make sure it can be opened without signing in.";
+      ? "Paste a link to your CV, or upload it to our cloud using the button below."
+      : "Paste a link to your CV (Google Drive, OneDrive, Dropbox…) if you prefer.";
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
     form.applicant_name.focus();
   }
@@ -230,25 +231,24 @@
       if (country && countries.indexOf(country) < 0) { setMsg("Please pick your country from the list."); form.country.focus(); return; }
       if (cv && !/^https?:\/\/\S+$/i.test(cv)) { setMsg("The CV link should start with https://"); form.resume_link.focus(); return; }
       if (lo && hi && Number(lo) > Number(hi)) { setMsg("The expected salary 'From' should be lower than 'To'."); return; }
+      var file = form.resume.files && form.resume.files[0];
+      if (file) {
+        if (!/\.(pdf|docx?)$/i.test(file.name)) { setMsg("Please upload your CV as a PDF or Word document."); return; }
+        if (file.size > CV_MAX) { setMsg("Your CV is larger than 5 MB. Please upload a smaller file."); return; }
+      }
 
-      var data = {
-        doctype: "Job Applicant",
-        job_title: currentJob.name,
-        applicant_name: name,
-        email_id: email,
-        phone_number: form.phone_number.value.trim(),
-        country: country,
-        resume_link: cv,
-        cover_letter: form.cover_letter.value.trim(),
-        currency: "INR"
-      };
-      if (lo) data.lower_range = Number(lo);
-      if (hi) data.upper_range = Number(hi);
-
-      // A form-encoded POST without credentials: ERPNext treats it as a guest web form submission.
-      var body = new URLSearchParams();
-      body.append("web_form", WEB_FORM);
-      body.append("data", JSON.stringify(data));
+      // multipart POST without credentials: ERPNext handles it as a guest request.
+      var body = new FormData();
+      body.append("job_opening", currentJob.name);
+      body.append("applicant_name", name);
+      body.append("email", email);
+      body.append("phone", form.phone_number.value.trim());
+      body.append("country", country);
+      body.append("resume_link", cv);
+      body.append("cover_letter", form.cover_letter.value.trim());
+      if (lo) body.append("lower_range", lo);
+      if (hi) body.append("upper_range", hi);
+      if (file) body.append("resume", file, file.name);
 
       submitBtn.disabled = true;
       var label = submitBtn.textContent;

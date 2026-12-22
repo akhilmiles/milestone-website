@@ -90,7 +90,7 @@
   </section>
 
 
-  <!-- Application form: submits to ERPNext's Job Application web form (creates a Job Applicant) -->
+  <!-- Application form: posts to ERPNext milestone.api.job_application (creates a Job Applicant, CV attached privately) -->
   <dialog class="apply" id="applyDialog" aria-labelledby="applyTitle">
     <form class="apply__form" id="applyForm" novalidate>
       <div class="apply__head">
@@ -122,9 +122,15 @@
         </div>
 
         <label class="field">
-          <span>CV link</span>
+          <span>Upload CV</span>
+          <input name="resume" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+          <small>PDF or Word, up to 5 MB.</small>
+        </label>
+
+        <label class="field">
+          <span>Or CV link</span>
           <input name="resume_link" type="url" inputmode="url" placeholder="https://…" maxlength="500" />
-          <small id="cvHint">Paste a link to your CV (Google Drive, OneDrive, Dropbox…). Make sure it can be opened without signing in.</small>
+          <small id="cvHint">Paste a link to your CV (Google Drive, OneDrive, Dropbox…) if you prefer.</small>
         </label>
         <a class="btn btn--ghost apply__cloud" id="cloudLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Upload your CV to our cloud</a>
 
