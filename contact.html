@@ -67,12 +67,13 @@
       </div>
 
       <div class="reveal">
-        <!-- To activate this form: create a free Web3Forms access key at web3forms.com
-             and paste it into the access_key value below. Until then it won't send. -->
-        <form class="form" action="https://api.web3forms.com/submit" method="POST">
-          <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
-          <input type="hidden" name="subject" value="New enquiry from milestonealuminium.com" />
-          <input type="checkbox" name="botcheck" style="display:none" />
+        <!-- Posts to ERPNext (milestone.api.website_enquiry): creates a Lead and
+             emails info@milestonealuminium.com. Handled by js/contact.js. -->
+        <form class="form" id="enquiryForm" novalidate>
+          <div class="form__hp" aria-hidden="true">
+            <label for="company_hp">Company</label>
+            <input type="text" id="company_hp" name="company_hp" tabindex="-1" autocomplete="off" />
+          </div>
 
           <div class="field">
             <label for="name">Full name</label>
@@ -103,9 +104,10 @@
             <label for="message">Project details</label>
             <textarea id="message" name="message" placeholder="Tell us about the project — location, scope, approximate area, timeline..." required></textarea>
           </div>
-          <button type="submit" class="btn btn--primary">Send Enquiry
+          <button type="submit" class="btn btn--primary" id="enquirySubmit">Send Enquiry
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
+          <p class="form__msg" id="enquiryMsg" role="status" aria-live="polite"></p>
           <p class="form__note">We typically respond within one business day.</p>
         </form>
       </div>
@@ -164,5 +166,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/contact.js"></script>
 </body>
 </html>

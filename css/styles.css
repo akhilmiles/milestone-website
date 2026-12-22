@@ -316,6 +316,10 @@ p  { color: var(--body); }
 .field textarea { resize: vertical; min-height: 130px; }
 .form .btn { width: 100%; justify-content: center; }
 .form__note { font-size: .85rem; color: var(--muted); margin-top: 14px; text-align: center; }
+.form__msg { min-height: 1.2em; margin-top: 14px; color: #b00020; font-weight: 700; font-size: .92rem; text-align: center; }
+.form__msg:empty { display: none; }
+.form__msg.is-ok { color: #1a7f4b; }
+.form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- Misc ---------- */
 .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
