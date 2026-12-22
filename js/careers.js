@@ -1,10 +1,10 @@
-/* Milestone Aluminium — careers page: live job openings from ERPNext */
+/* Milestone Aluminium — careers page: job openings published in ERPNext.
+   jobs.json is refreshed from ERPNext's public /jobs page by the
+   "Sync job openings" GitHub Action (scripts/sync_jobs.py). */
 (function () {
   "use strict";
 
-  // ERPNext site that hosts the Job Openings and the Job Application web form.
-  var ERP_URL = "https://portal.milestonealu.com";
-  var API = ERP_URL + "/api/method/public_job_openings";
+  var SOURCE = "jobs.json";
   var TIMEOUT_MS = 8000;
 
   var list = document.getElementById("jobsList");
@@ -23,18 +23,14 @@
   // ERPNext stores "Department - Company abbr" (e.g. "Production - MAC"); show just the name.
   function cleanDept(d) { return d ? String(d).replace(/\s+-\s+[^-]+$/, "") : ""; }
 
-  function fmtDate(s) {
-    if (!s) return "";
-    var d = new Date(String(s).replace(" ", "T"));
-    if (isNaN(d)) return "";
-    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  // ERPNext prints dates like "31 Jan, 2027".
+  function parseDate(s) {
+    var d = new Date(String(s || "").replace(",", ""));
+    return isNaN(d) ? null : d;
   }
 
-  function fmtMoney(n, cur) {
-    try {
-      return new Intl.NumberFormat("en-IN", { style: "currency", currency: cur || "INR", maximumFractionDigits: 0 }).format(n);
-    } catch (e) { return (cur || "") + " " + n; }
-  }
+  // Only link out to ERPNext over https.
+  function safeUrl(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
 
   // Job descriptions come from ERPNext's rich-text editor: keep only safe formatting.
   var ALLOWED = { P: 1, BR: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, UL: 1, OL: 1, LI: 1, H3: 1, H4: 1, H5: 1, A: 1, SPAN: 1, DIV: 1 };
@@ -81,24 +77,24 @@
     if (job.designation && job.designation !== job.job_title) titles.appendChild(el("p", "job-card__sub", job.designation));
     head.appendChild(titles);
 
-    var apply = el("a", "btn btn--primary", "Apply now");
-    apply.href = ERP_URL + "/job_application/new?job_title=" + encodeURIComponent(job.name);
-    apply.target = "_blank";
-    apply.rel = "noopener";
-    head.appendChild(apply);
+    var applyUrl = safeUrl(job.apply_url);
+    if (applyUrl) {
+      var apply = el("a", "btn btn--primary", "Apply now");
+      apply.href = applyUrl;
+      apply.target = "_blank";
+      apply.rel = "noopener";
+      head.appendChild(apply);
+    }
     c.appendChild(head);
 
     var meta = el("ul", "job-meta");
     [dept, job.location, job.employment_type].forEach(function (v) { if (v) meta.appendChild(el("li", null, v)); });
-    if (job.lower_range || job.upper_range) {
-      var pay = [job.lower_range, job.upper_range].filter(Boolean).map(function (n) { return fmtMoney(n, job.currency); }).join(" – ");
-      meta.appendChild(el("li", null, pay + (job.salary_per ? " / " + String(job.salary_per).toLowerCase() : "")));
-    }
+    if (job.salary) meta.appendChild(el("li", null, job.salary));
     c.appendChild(meta);
 
     var dates = [];
-    if (job.posted_on) dates.push("Posted " + fmtDate(job.posted_on));
-    if (job.closes_on) dates.push("Apply by " + fmtDate(job.closes_on));
+    if (job.posted) dates.push("Posted " + job.posted);
+    if (job.closes_on) dates.push("Apply by " + job.closes_on);
     if (dates.length) c.appendChild(el("p", "job-card__dates", dates.join(" · ")));
 
     if (job.description) {
@@ -135,8 +131,8 @@
   }
 
   function render(jobs) {
-    var today = new Date().toISOString().slice(0, 10);
-    jobs = (jobs || []).filter(function (j) { return !j.closes_on || String(j.closes_on).slice(0, 10) >= today; });
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    jobs = (jobs || []).filter(function (j) { var d = parseDate(j.closes_on); return !d || d >= today; });
     if (!jobs.length) { showState("There are no open positions right now."); return; }
     state.hidden = true;
     var depts = [];
@@ -152,9 +148,9 @@
   var ctrl = "AbortController" in window ? new AbortController() : null;
   var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
 
-  fetch(API, { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+  fetch(SOURCE + "?t=" + Date.now(), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (data) { clearTimeout(timer); render(data && data.message); })
+    .then(function (data) { clearTimeout(timer); render(data && data.jobs); })
     .catch(function () {
       clearTimeout(timer);
       showState("We couldn't load the current openings just now. Please try again later.");

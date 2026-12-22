@@ -1,0 +1,38 @@
+name: Sync job openings
+
+# Copies published ERPNext Job Openings into jobs.json for careers.html.
+# Runs every 15 minutes (GitHub may delay scheduled runs), and on demand
+# from the Actions tab: "Sync job openings" -> "Run workflow".
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-jobs
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch job openings from ERPNext
+        run: python3 scripts/sync_jobs.py jobs.json
+
+      - name: Commit jobs.json if it changed
+        run: |
+          if git diff --quiet -- jobs.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          git commit -m "Update job openings from ERPNext"
+          git push

@@ -379,6 +379,7 @@ p  { color: var(--body); }
 .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 34px; }
 .filters button { font: inherit; font-weight: 800; font-size: .9rem; padding: 9px 18px; border-radius: 100px; border: 1.5px solid var(--line); background: #fff; color: var(--charcoal); cursor: pointer; }
 .filters button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+.filters[hidden] { display: none; }
 .is-hidden { display: none !important; }
 
 /* Careers: job openings */
