@@ -381,6 +381,29 @@ p  { color: var(--body); }
 .filters button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
 .is-hidden { display: none !important; }
 
+/* Careers: job openings */
+.job-list { display: grid; gap: 18px; }
+.job-state { padding: 28px; border: 1.5px dashed var(--line); border-radius: var(--radius); text-align: center; color: var(--muted); font-weight: 700; }
+.job-note { margin-top: 26px; color: var(--muted); }
+.job-note a { font-weight: 800; }
+.job-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; transition: box-shadow .25s var(--ease), border-color .25s; }
+.job-card:hover { box-shadow: var(--shadow); border-color: transparent; }
+.job-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.job-card__head h3 { margin: 0; }
+.job-card__sub { color: var(--muted); font-weight: 700; font-size: .95rem; margin-top: 4px; }
+.job-card__head .btn { flex-shrink: 0; }
+.job-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.job-meta li { background: var(--purple-tint); color: var(--purple-dark); font-weight: 800; font-size: .85rem; padding: 6px 14px; border-radius: 100px; }
+.job-card__dates { margin-top: 14px; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.job-card__desc { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.job-card__desc summary { cursor: pointer; font-weight: 800; color: var(--purple); }
+.job-card__body { margin-top: 14px; color: var(--body); }
+.job-card__body p, .job-card__body ul, .job-card__body ol { margin-bottom: 12px; }
+.job-card__body ul, .job-card__body ol { padding-left: 22px; }
+.job-card__body ul { list-style: disc; }
+.job-card__body ol { list-style: decimal; }
+.job-card__body h3, .job-card__body h4, .job-card__body h5 { margin: 16px 0 8px; font-size: 1.05rem; }
+
 /* Plant highlights */
 .plant li { display: grid; grid-template-columns: 40px 1fr; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--body); }
 .plant li b { color: var(--purple); }
@@ -420,4 +443,7 @@ p  { color: var(--body); }
   .reason { grid-template-columns: 1fr; gap: 8px; }
   .reason__stat { text-align: left; }
   .pcard__body { padding: 26px; }
+  .job-card { padding: 24px; display: flex; flex-direction: column; }
+  .job-card__head { display: contents; }
+  .job-card__head .btn { order: 10; margin-top: 20px; width: 100%; justify-content: center; }
 }
