@@ -405,6 +405,31 @@ p  { color: var(--body); }
 .job-card__body ol { list-style: decimal; }
 .job-card__body h3, .job-card__body h4, .job-card__body h5 { margin: 16px 0 8px; font-size: 1.05rem; }
 
+/* Careers: application dialog */
+.apply { margin: auto; border: 0; padding: 0; border-radius: var(--radius-lg); width: min(680px, calc(100% - 32px)); max-height: calc(100dvh - 32px); box-shadow: var(--shadow-lg); color: var(--body); }
+.apply::backdrop { background: rgba(29, 23, 38, .55); }
+.apply__form { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
+.apply__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 26px 30px 18px; border-bottom: 1px solid var(--line); }
+.apply__head h3 { margin: 8px 0 0; }
+.apply__close { font: inherit; font-size: 1.8rem; line-height: 1; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 4px; }
+.apply__close:hover { color: var(--purple); }
+.apply__body, .apply__done { padding: 22px 30px 28px; overflow-y: auto; }
+.apply__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.apply .field { display: block; margin-bottom: 16px; border: 0; padding: 0; min-width: 0; }
+.apply .field > span, .apply .field legend { display: block; font-weight: 800; font-size: .88rem; color: var(--charcoal); margin-bottom: 6px; }
+.apply .field input, .apply .field textarea { width: 100%; font: inherit; font-size: .98rem; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.apply .field input:focus, .apply .field textarea:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-tint); }
+.apply .field textarea { resize: vertical; }
+.apply .field small { display: block; margin-top: 6px; color: var(--muted); font-size: .84rem; }
+.apply__cloud { margin: -4px 0 18px; }
+.apply__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.apply__msg { min-height: 1.2em; color: #b00020; font-weight: 700; font-size: .92rem; margin-bottom: 12px; }
+.apply__msg.is-ok { color: #1a7f4b; }
+.apply__actions { display: flex; justify-content: flex-end; gap: 12px; }
+.apply__actions .btn[disabled] { opacity: .7; cursor: wait; transform: none; }
+.apply__done h4 { font-size: 1.3rem; margin-bottom: 8px; color: var(--ink); }
+.apply__done p { margin-bottom: 20px; }
+
 /* Plant highlights */
 .plant li { display: grid; grid-template-columns: 40px 1fr; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--body); }
 .plant li b { color: var(--purple); }
@@ -447,4 +472,7 @@ p  { color: var(--body); }
   .job-card { padding: 24px; display: flex; flex-direction: column; }
   .job-card__head { display: contents; }
   .job-card__head .btn { order: 10; margin-top: 20px; width: 100%; justify-content: center; }
+  .apply__grid { grid-template-columns: 1fr; }
+  .apply__head, .apply__body, .apply__done { padding-left: 20px; padding-right: 20px; }
+  .apply__actions .btn { flex: 1; justify-content: center; }
 }
