@@ -19,6 +19,10 @@
   var state = document.getElementById("jobsState");
   var filters = document.getElementById("jobFilters");
   var fallback = document.getElementById("jobsFallback");
+  var searchWrap = document.getElementById("jobSearchWrap");
+  var search = document.getElementById("jobSearch");
+  var noMatch = document.getElementById("jobsNoMatch");
+  var activeDept = "";
   if (!list) return;
 
   function el(tag, cls, text) {
@@ -80,6 +84,8 @@
     var dept = cleanDept(job.department);
     var c = el("article", "job-card");
     if (dept) c.setAttribute("data-dept", dept);
+    var descText = new DOMParser().parseFromString(job.description || "", "text/html").body.textContent || "";
+    c.setAttribute("data-search", [job.job_title, job.designation, dept, job.location, job.employment_type, descText].join(" ").toLowerCase());
 
     var head = el("div", "job-card__head");
     var titles = el("div");
@@ -116,16 +122,31 @@
     return c;
   }
 
+  // Department chip and search box work together: a card shows when it matches both.
+  function applyFilters() {
+    var words = (search.value || "").toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    list.querySelectorAll(".job-card").forEach(function (cardEl) {
+      var text = cardEl.getAttribute("data-search") || "";
+      var ok = (!activeDept || cardEl.getAttribute("data-dept") === activeDept) &&
+        words.every(function (w) { return text.indexOf(w) >= 0; });
+      cardEl.classList.toggle("is-hidden", !ok);
+      if (ok) shown++;
+    });
+    noMatch.hidden = shown > 0;
+  }
+
   function buildFilters(depts) {
+    searchWrap.hidden = false;
+    search.addEventListener("input", applyFilters);
     if (depts.length < 2) return;
     ["All"].concat(depts).forEach(function (d, i) {
       var b = el("button", i === 0 ? "on" : null, d);
       b.type = "button";
       b.addEventListener("click", function () {
         filters.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-        list.querySelectorAll(".job-card").forEach(function (cardEl) {
-          cardEl.classList.toggle("is-hidden", i !== 0 && cardEl.getAttribute("data-dept") !== d);
-        });
+        activeDept = i === 0 ? "" : d;
+        applyFilters();
       });
       filters.appendChild(b);
     });
@@ -147,7 +168,7 @@
     jobs.forEach(function (j) {
       var d = cleanDept(j.department);
       if (d && depts.indexOf(d) < 0) depts.push(d);
-      list.appendChild(card(j));
+      list.insertBefore(card(j), noMatch);
     });
     buildFilters(depts);
     fallback.hidden = false;

@@ -49,10 +49,17 @@
         <h2 style="margin-top:14px">Current openings</h2>
       </div>
 
+      <div class="job-search" id="jobSearchWrap" hidden>
+        <label class="sr-only" for="jobSearch">Search openings</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="jobSearch" placeholder="Search by role, department or location" autocomplete="off" />
+      </div>
+
       <div class="filters" id="jobFilters" hidden></div>
 
       <div class="job-list" id="jobsList" aria-live="polite">
         <p class="job-state" id="jobsState">Loading openings…</p>
+        <p class="job-state" id="jobsNoMatch" hidden>No openings match your search.</p>
       </div>
 
       <p class="job-note" id="jobsFallback" hidden>

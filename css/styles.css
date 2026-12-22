@@ -384,6 +384,12 @@ p  { color: var(--body); }
 .filters button { font: inherit; font-weight: 800; font-size: .9rem; padding: 9px 18px; border-radius: 100px; border: 1.5px solid var(--line); background: #fff; color: var(--charcoal); cursor: pointer; }
 .filters button.on { background: var(--purple); border-color: var(--purple); color: #fff; }
 .filters[hidden] { display: none; }
+.job-search { position: relative; max-width: 520px; margin-bottom: 18px; }
+.job-search[hidden] { display: none; }
+.job-search svg { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.job-search input { width: 100%; padding: 14px 16px 14px 46px; border: 1.5px solid var(--line); border-radius: 100px; font: inherit; font-size: 1rem; color: var(--ink); background: #fff; transition: border-color .2s, box-shadow .2s; }
+.job-search input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px rgba(106,13,173,.1); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .is-hidden { display: none !important; }
 
 /* Careers: job openings */
