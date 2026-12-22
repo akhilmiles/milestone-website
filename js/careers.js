@@ -186,7 +186,7 @@
     cloudLink.hidden = !cloud;
     if (cloud) cloudLink.href = cloud;
     document.getElementById("cvHint").textContent = cloud
-      ? "Paste a link to your CV, or upload it to our cloud using the button below."
+      ? "Paste a link to your CV, or upload it using the Upload CV button below."
       : "Paste a link to your CV (Google Drive, OneDrive, Dropbox…) if you prefer.";
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
     form.applicant_name.focus();
